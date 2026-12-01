@@ -79,7 +79,12 @@ details.card summary{font-weight:700}
 <label class="m">Payday (day of month)</label><input id="pd" type="number" min="1" max="31" inputmode="numeric">
 <label class="m">My current balance (RM)</label><div class="row" style="border:0"><input id="bl" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 2000.00"><button id="bls" class="s">Set</button></div>
 <div class="bt"><button class="s" id="bk1">Save backup</button><button class="s" id="bk2">Restore backup</button></div><input id="bkf" type="file" accept="application/json,.json" hidden><p id="bkm" class="m"></p>
-<small>Your records are kept on this phone. If you clear site data they are erased here, but with Cloud backup signed in you can restore them. “Save backup” makes a file copy as an extra.</small></div></section>
+<small>Your records are kept on this phone. If you clear site data they are erased here, but with Cloud backup signed in you can restore them. “Save backup” makes a file copy as an extra.</small></div>
+<div class="card" id="stmt"><h3>Statement (PDF)</h3><p class="m" style="margin:0 0 8px">A bank-style statement of your money in and out, with a running balance.</p>
+<div class="bt"><span><label class="m">From</label><input id="sf" type="date"></span><span><label class="m">To</label><input id="st" type="date"></span></div>
+<div class="bt" style="margin-top:8px"><button id="sd">Download PDF</button><button class="s" id="ss">Share PDF</button></div><p id="sm" class="m" style="margin:8px 0 0"></p></div>
+<div class="card" id="rst"><h3>Reset Aven</h3><p class="m" style="margin:0 0 8px">Erase all records on this phone: transactions, debts, receipts, commitments, learned classifications, balance and payday.</p><div id="rstb"></div></div>
+</section>
 <section id="exp"><div class="card"><h3 data-t="scan"></h3><p class="m" data-t="scanH"></p><div class="bt"><button id="cam" data-t="cam"></button><button class="s" id="gal" data-t="gal"></button></div>
 <input id="fc" type="file" accept="image/*" capture="environment" hidden><input id="fg" type="file" accept="image/*" hidden></div>
 <div class="card"><h3 data-t="paste"></h3><select id="ty"><option value="auto">Auto</option><option value="e" data-t="oE"></option><option value="i" data-t="oI"></option><option value="d" data-t="oD"></option><option value="l">I lent money</option></select>
@@ -397,6 +402,64 @@ R.saved=1;sv();$('#scan').classList.remove('on');R=null;render();tab('debts')}
 
 let LOGO=null;fetch('logo.png').then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>LOGO=f.result;f.readAsDataURL(b)}).catch(()=>{});
 function wmPdf(d){const n=d.getNumberOfPages(),H=842;for(let i=1;i<=n;i++){d.setPage(i);if(LOGO){try{d.addImage(LOGO,'PNG',24,H-26,14,14)}catch(e){}}d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(120,140,130);d.text('Processed with Aven',LOGO?42:24,H-16)}}
+// ---- Statement (PDF) and Reset
+const cleanP=s=>String(s).replace(/[^\x20-\x7E\u00A0-\u00FF\u2018\u2019\u201C\u201D\u2013\u2014]/g,'?');
+const n2=v=>(v<0?'-':'')+(Math.abs(v)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function stmtPdf(from,to){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw new Error('PDF library not loaded. Check your internet connection');
+const all=live().map((x,i)=>({x,i})).sort((a,b)=>a.x.d<b.x.d?-1:a.x.d>b.x.d?1:a.i-b.i).map(o=>o.x);let open=S.open;const rows=[];
+all.forEach(x=>{if(x.d>to)return;if(x.d<from){open+=IN.includes(x.t)?x.s:-x.s;return}rows.push(x)});
+let tin=0,tout=0;rows.forEach(x=>{if(IN.includes(x.t))tin+=x.s;else tout+=x.s});const close=open+tin-tout;
+const d=new J({unit:'pt',format:'a4'}),W=595,H=842,M=36,X=W-M,cI=452,cO=507;let y=M;
+d.setTextColor(35,64,58);
+if(LOGO){try{d.addImage(LOGO,'PNG',M,y-4,34,34)}catch(e){}}
+d.setFont('helvetica','bold');d.setFontSize(19);d.setTextColor(11,74,61);d.text('Statement of Account',M+(LOGO?44:0),y+18);y+=44;
+d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(35,64,58);
+const who=window.CL&&CL.user&&CL.user.email?CL.user.email:'Aven (this phone)';
+[['Account',who],['Period',fd(from)+' to '+fd(to)],['Generated',fd(today())],['Currency','Malaysian Ringgit (RM)']].forEach(([k,v])=>{d.text(k+': '+cleanP(v),M,y);y+=14});y+=6;
+d.setFillColor(227,235,221);d.roundedRect(M,y,X-M,50,8,8,'F');
+[['Opening balance',open],['Money in',tin],['Money out',tout],['Closing balance',close]].forEach(([k,v],i)=>{const cx=M+12+i*((X-M-12)/4);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(90,110,100);d.text(k,cx,y+17);d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(11,74,61);d.text(n2(v),cx,y+35)});y+=66;
+const head=()=>{d.setFillColor(11,74,61);d.rect(M,y,X-M,20,'F');d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(246,241,227);d.text('Date',M+6,y+13);d.text('Description',104,y+13);d.text('Money in',cI,y+13,{align:'right'});d.text('Money out',cO,y+13,{align:'right'});d.text('Balance',X-6,y+13,{align:'right'});y+=28;d.setTextColor(35,64,58)};
+head();let run=open;
+if(!rows.length){d.setFont('helvetica','normal');d.setFontSize(10);d.text('No transactions in this period.',M+6,y+4);y+=20}
+rows.forEach((x,k)=>{const inn=IN.includes(x.t);run+=inn?x.s:-x.s;d.setFont('helvetica','normal');d.setFontSize(9);const ln=d.splitTextToSize(cleanP(x.n||x.c),270),h=ln.length*11+13+6;
+if(y+h>H-58){d.addPage();y=M;head()}
+if(k%2==0){d.setFillColor(248,245,236);d.rect(M,y-10,X-M,h,'F')}
+d.setTextColor(35,64,58);d.text(fd(x.d),M+6,y);d.text(ln,104,y);
+d.setFontSize(7.5);d.setTextColor(110,130,120);d.text(cleanP(TL[x.t]+' · '+x.c),104,y+ln.length*11);d.setFontSize(9);d.setTextColor(35,64,58);
+if(inn)d.text(n2(x.s),cI,y,{align:'right'});else d.text(n2(x.s),cO,y,{align:'right'});d.text(n2(run),X-6,y,{align:'right'});y+=h-4});
+if(y+40>H-58){d.addPage();y=M}
+y+=4;d.setDrawColor(11,74,61);d.line(M,y,X,y);y+=16;d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(11,74,61);d.text('Totals',104,y);d.text(n2(tin),cI,y,{align:'right'});d.text(n2(tout),cO,y,{align:'right'});d.text(n2(close),X-6,y,{align:'right'});
+const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);if(LOGO){try{d.addImage(LOGO,'PNG',M,H-30,14,14)}catch(e){}}d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(120,140,130);d.text('Processed with Aven',LOGO?M+18:M,H-19);d.text('Page '+i+' of '+n,X,H-19,{align:'right'})}
+return d}
+function stmtGo(share){const f=$('#sf').value,t2=$('#st').value,m=$('#sm');m.className='m';
+const bad=s=>{m.textContent=s;m.className='bad'};
+if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!/^\d{4}-\d{2}-\d{2}$/.test(t2))return bad('Please choose both dates.');if(f>t2)return bad('The “From” date must be on or before the “To” date.');
+try{const d=stmtPdf(f,t2);out(d.output('blob'),'Aven_Statement_'+f+'_to_'+t2+'.pdf',share);m.textContent=share?'Share menu opened.':'Statement downloaded.'}catch(e){bad('Could not create the statement ('+(e.message||e)+').')}}
+$('#sd').onclick=()=>stmtGo(false);$('#ss').onclick=()=>stmtGo(true);$('#sf').value=today().slice(0,8)+'01';$('#st').value=today();
+let RS={open:0,saved:0,ch:'',msg:'',bad:0,busy:0};
+function rstUI(){const el=$('#rstb'),old=document.getElementById('rt'),kv=old?old.value:'',cl=window.CL&&window.CL.user;
+if(!RS.open){el.innerHTML=`<button class="s" data-r0="1" style="width:100%">Reset Aven…</button>${RS.msg?`<p class="${RS.bad?'bad':'ok'}" style="margin:8px 0 0">${esc(RS.msg)}</p>`:''}`;return}
+el.innerHTML=`<div class="ph" style="background:#f3e1d6"><b>This erases all Aven data on this phone.</b> That includes the safety copies Aven keeps here. It cannot be undone.</div>
+<p style="margin:12px 0 4px"><b>1. Save a copy first</b></p><div class="bt"><button class="s t" data-rj="1">Save backup file</button><button class="s t" data-rv="1">Save CSV</button></div><small>${RS.saved?'✓ Copy saved. The backup file can be restored later in Settings; the CSV opens in Excel.':'Strongly recommended. The backup file can be restored later in Settings; the CSV opens in Excel.'}</small>`+
+(cl?`<p style="margin:12px 0 4px"><b>2. Your cloud backups</b></p><label class="sdr"><input type="radio" name="rch" data-rch="del" ${RS.ch=='del'?'checked':''} ${RS.saved?'':'disabled'}><span>Also delete all my cloud backups${RS.saved?'':' (save a copy first)'}</span></label><label class="sdr"><input type="radio" name="rch" data-rch="keep" ${RS.ch=='keep'?'checked':''}><span>Keep my cloud backups and sign out on this phone (signing in again restores them)</span></label>`:'')+
+`<p style="margin:12px 0 4px"><b>${cl?3:2}. Type RESET to confirm</b></p><input id="rt" placeholder="RESET" autocomplete="off" autocapitalize="characters"><div class="bt"><button data-rgo="1">Erase everything</button><button class="s" data-rno="1">Cancel</button></div>${RS.msg?`<p class="${RS.bad?'bad':'ok'}" style="margin:8px 0 0">${esc(RS.msg)}</p>`:''}`;
+const nw=document.getElementById('rt');if(nw)nw.value=kv}
+async function doReset(ch){if(ch&&window.cloudWipe)await window.cloudWipe(ch=='del');
+if(window.CL)CL.applying=1;
+S={v:2,tx:[],debts:[],receipts:[],commits:[],rules:{},open:0,payday:0,lang:S.lang,seen:S.seen};
+['aven_prev','aven_v1_backup'].forEach(k=>localStorage.removeItem(k));localStorage.aven_sync='{}';sv();if(window.CL)CL.applying=0;
+LG={del:null,msg:'',undo:null};DM='';CM={rm:null,msg:''};PEND=null;$('#pd').value='';$('#bkm').textContent='';render()}
+$('#rst').addEventListener('click',async e=>{const d=e.target.dataset;
+if(d.r0){RS={open:1,saved:0,ch:'',msg:'',bad:0,busy:0};rstUI()}
+else if(d.rno){RS={open:0,saved:0,ch:'',msg:'',bad:0,busy:0};rstUI()}
+else if(d.rj){out(new Blob([JSON.stringify(S)],{type:'application/json'}),'aven-backup-'+today()+'.json');RS.saved=1;RS.msg='';rstUI()}
+else if(d.rv){out(new Blob([csv()],{type:'text/csv'}),'aven-'+today()+'.csv');RS.saved=1;RS.msg='';rstUI()}
+else if(d.rch){if(d.rch=='del'&&!RS.saved)return;RS.ch=d.rch;RS.msg='';rstUI()}
+else if(d.rgo){if(RS.busy)return;const cl=window.CL&&window.CL.user,tv=(document.getElementById('rt').value||'').trim(),bad=s=>{RS.msg=s;RS.bad=1;rstUI()};
+if(cl&&!RS.ch)return bad('Choose what to do with your cloud backups.');if(RS.ch=='del'&&!RS.saved)return bad('Save a backup file or CSV first.');if(tv!=='RESET')return bad('Type RESET exactly to confirm.');
+RS.busy=1;const ch=RS.ch;try{await doReset(cl?ch:'');RS={open:0,saved:0,ch:'',msg:'Aven has been reset.'+(cl&&ch=='del'?' Your cloud backups were deleted.':''),bad:0,busy:0};rstUI();tab('home')}catch(x){RS.busy=0;bad('Nothing was erased. '+(x.message||x))}}});
+rstUI();
+
 // ---- tutorial, nav, boot
 const TUT={en:['1. Expenses → Camera: photograph a receipt (MR DIY, Giant, Lotus, 99 Speedmart, KK Mart, 7-Eleven).','2. Pinch or use + / − to zoom. Pick Person 1–5, then tap lines to highlight them in that person’s colour. Tap again to clear.','3. Tap ✎ to fix an amount. Qty × unit price is read for you; the line total is the number on the right.','4. Set Tax % if tax is not already in the prices. Type the receipt total to double-check the scan.','5. Tap Receipts. Anything you did not highlight counts as yours. Confirm and save: the full payment is recorded once, and each person you highlighted becomes a debt owed to you.','6. Needs vs Wants is guessed from item names. Tap the badge to change it.','7. Debts: tap “They paid me” when someone repays. Commitments: reserved money stays in your account until you tap Mark paid.'],
 ms:['1. Belanja → Kamera: ambil gambar resit.','2. Zum guna + / −. Pilih Orang 1–5, kemudian tekan baris untuk tanda warna. Tekan lagi untuk padam.','3. Tekan ✎ untuk betulkan jumlah. Kuantiti × harga seunit dibaca automatik.','4. Letak Cukai % jika belum termasuk. Taip jumlah resit untuk semak imbasan.','5. Tekan Resit. Barang yang tidak ditanda dikira milik anda. Sahkan dan simpan: bayaran penuh direkod sekali, dan setiap orang yang ditanda menjadi hutang kepada anda.','6. Keperluan vs Kehendak diagak daripada nama barang. Tekan label untuk tukar.','7. Hutang: tekan “They paid me” apabila dibayar. Komitmen: wang tersimpan kekal dalam akaun sehingga anda tekan Mark paid.']};
@@ -454,6 +517,11 @@ else if(!y.dirty&&y.uid===CL.user.id){y.seen=r.updated_at;sy(y);apply(r.data,'Up
 else{CL.conf=r;CL.s='err'}}
 catch(e){CL.s='err';CL.bad=1;CL.msg='Could not reach the cloud ('+(e.message||e)+').'}
 finally{CL.rec=0;ui()}}
+window.cloudWipe=async function(del){clearTimeout(T);clearTimeout(RT);if(!sb||!CL.user)return;CL.busy=1;
+try{if(del){for(let i=0;i<30;i++){const r=await sb.from('aven_backups').select('id').limit(300);if(r.error)throw r.error;if(!r.data||!r.data.length)break;const x=await sb.from('aven_backups').delete().in('id',r.data.map(z=>z.id));if(x.error)throw x.error}
+const c=await sb.from('aven_backups').select('id').limit(1);if(c.error)throw c.error;if(c.data&&c.data.length)throw new Error('Some cloud backups could not be deleted');CL.conf=null;CL.snaps=null;CL.ready=1;CL.s='ok';CL.bad=0;CL.msg='Cloud backups deleted.'}
+else{await sb.auth.signOut();CL.user=null;CL.ready=0;CL.sent=0;CL.snaps=null;CL.conf=null;CL.msg='Signed out. Your cloud backups were kept.'}}
+finally{CL.busy=0;ui()}};
 window.cloudQ=function(){if(CL.applying)return;const y=gy();y.dirty=1;sy(y);CL.ver++;if(CL.user&&CL.ready&&!CL.conf){CL.s='pending';CL.msg='';ui();clearTimeout(T);T=setTimeout(()=>push(),2500)}else ui()};
 document.getElementById('cloud')&&document.getElementById('cloud').addEventListener('click',async e=>{const d=e.target.dataset;if(!sb)return;
 try{
