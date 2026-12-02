@@ -91,6 +91,24 @@ p.bad,p.ok{animation:nudge .35s ease}@keyframes nudge{from{opacity:0;transform:t
 details[open]>*:not(summary){animation:dn .3s ease}@keyframes dn{from{opacity:0;transform:translateY(-6px)}}
 .cmsg{min-height:24px}.fade-out{opacity:0;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){#hv.st>*,.pop,p.bad,p.ok,#scan.on,#tut.on,#pvw.on,details[open]>*{animation:none}.gp,.rp,.bar2 i{transition:none}}
+/* ===== Overlap fixes, Log layout, extra motion ===== */
+.row{gap:10px}.row .g{min-width:0;overflow-wrap:anywhere}.row>b{white-space:nowrap;flex:none}.row>button,.row>select{flex:none}
+.card :where(p,small,span,h3,label,summary,.g),.mini small,.hnote,.alr span{overflow-wrap:anywhere}
+.lctl input[type=search]{margin:0 0 10px}
+.chips2{display:flex;gap:8px;flex-wrap:wrap}.chips2 button{min-height:36px;padding:6px 14px;border-radius:999px;font-size:13px;box-shadow:none;background:var(--sage-l);color:var(--g)}.chips2 button.on{background:var(--g);color:#f6f1e3}
+.lsum{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.lcard{padding:6px 16px 8px}.lh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px;gap:8px}.lh b{color:var(--g)}
+.lr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.li{grid-column:1;grid-row:1/4;width:40px;height:40px;border-radius:14px;background:var(--sage-l);display:flex;align-items:center;justify-content:center;font-size:20px}
+.lt{grid-column:2;grid-row:1;font-weight:600;min-width:0;overflow-wrap:anywhere}.la{grid-column:3;grid-row:1;text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.la.pos{color:var(--g)}
+.ls{grid-column:2/4;grid-row:2;font-size:13px;color:var(--mut);min-width:0;overflow-wrap:anywhere}
+.lb{grid-column:2/4;grid-row:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.lb button{min-height:30px;padding:3px 12px;font-size:12px}
+.lpanel{background:var(--cream);border-radius:16px;padding:12px;margin:6px 0 10px;animation:dn .3s ease}
+#ll{display:contents}
+#exp.st>*,#dv.st>*,#cv.st>*,#lv.st>*,#lv.st #ll>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+.hero::after{animation:drift 11s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(-22px,14px) scale(1.08)}}
+.bump{animation:bob .6s ease}@keyframes bob{40%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){#exp.st>*,#dv.st>*,#cv.st>*,#lv.st>*,#lv.st #ll>*,.hero::after,.bump,.lpanel{animation:none}}
 </style></head><body><main>
 <header><img src="logo.png" alt="Aven"><b>Aven</b><span id="cl" class="cl"></span></header>
 <section id="home" class="on"><div id="hv"></div>
@@ -113,7 +131,7 @@ details[open]>*:not(summary){animation:dn .3s ease}@keyframes dn{from{opacity:0;
 <div id="pv" class="m"></div><button id="sv" data-t="save"></button></div></section>
 <section id="debts"><div id="dv"></div></section>
 <section id="commit"><div id="cv"></div></section>
-<section id="log"><div class="card" id="lv"></div></section>
+<section id="log"><div id="lv"></div></section>
 </main>
 <nav id="nav"></nav>
 <div id="scan"><div style="display:flex;align-items:center;padding:10px 14px;gap:10px"><b style="flex:1;color:var(--g)" data-t="scan"></b><button class="s t" id="zo">−</button><button class="s t" id="zi">+</button><button class="s t" id="sx">✕</button></div><div id="pane"></div><div class="wm"><img src="logo.png" alt=""> Processed with Aven</div><div id="sbody"></div></div>
@@ -145,6 +163,7 @@ const CAT=[['Makanan','🍜',/nasi|\bmee\b|mamak|makan|lunch|dinner|breakfast|ko
 ['Hiburan','🎬',/netflix|spotify|wayang|tgv|gsc|game|steam|konsert|movie/i,'w'],
 ['Beli-belah','🛍️',/shopee|lazada|tiktok|zalora|baju|kasut|\bbeli\b|shop/i,'w'],
 ['Sedekah & Zakat','🤲',/zakat|sedekah|derma|tabung|infaq/i,'n'],['Lain-lain','📦',/./,'n']];
+const CH=['#3b82f6','#f59e0b','#10b981','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#84cc16','#06b6d4','#a855f7','#64748b'];
 const COL=['#0b4a3d','#3f7d63','#6f9f80','#a9c4a0','#c9b98f','#d9a66b','#b5765a','#8c9a8e','#7a8f6a','#b9b27a','#9ab7b0','#cfc8b4'];
 const WANT=/candy|gula-?gula|coklat|chocolate|chips|keropok|ice ?cream|aiskrim|soda|coke|pepsi|sprite|100 ?plus|snack|biskut|cookie|boba|game|toy|mainan|jelly|wafer|sweet|permen|energy|redbull|chitato|twisties|jacker|cadbury|oreo|munchy|cake|kek/i;
 const NEED=/sayur|vegetable|bayam|kangkung|sawi|kobis|tomato|bawang|lobak|ayam|ikan|daging|telur|egg|beras|rice|minyak|oil|gula|sugar|garam|salt|susu|milk|roti|bread|mineral|sabun|soap|shampoo|tisu|tissue|ubat|medicine|lampin|diaper|tepung|flour|mee|noodle|sardin|bateri|battery|gas|plastik|detergent|clorox|pencuci/i;
@@ -229,6 +248,8 @@ if(RMO){tgt();DASH.last[k]=v;return}if(force){e.style.transition='none';if(isW)e
 requestAnimationFrame(()=>requestAnimationFrame(tgt));DASH.last[k]=v});
 $$('#hv [data-cu]').forEach(e=>{const to=+e.dataset.cu,k=e.dataset.k,ms_=e.dataset.f=='ms',from=force?0:(DASH.lastN[k]==null?0:DASH.lastN[k]),fm=v=>ms_?ms(v):String(Math.round(v));DASH.lastN[k]=to;
 if(!Number.isFinite(to)||RMO||from===to){e.textContent=fm(to);return}const t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/850),q=1-Math.pow(1-p,3);e.textContent=fm(from+(to-from)*q);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+const TABSEL={home:'#hv',exp:'#exp',debts:'#dv',commit:'#cv',log:'#lv'};
+function enterTab(n){if(RMO||n=='home')return;const el=document.querySelector(TABSEL[n]);if(!el)return;[...el.children].flatMap(c=>c.id=='ll'?[...c.children]:[c]).forEach((k,i)=>k.style.setProperty('--i',Math.min(i,12)));el.classList.remove('st');void el.offsetWidth;el.classList.add('st');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('st'),1700)}
 function replayEnter(){const h=$('#hv');if(!h)return;h.classList.remove('st');void h.offsetWidth;h.classList.add('st');clearTimeout(DASH.t);DASH.t=setTimeout(()=>h.classList.remove('st'),1500);animDash(true)}
 function home(){const c=cash(),m=today().slice(0,7),E=live().filter(x=>x.t=='e'&&x.m>0&&x.d.slice(0,7)==m),by={};E.forEach(x=>by[x.c]=(by[x.c]||0)+x.m);
 const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]),O=cs.reduce((a,b)=>a+b[1],0);let W=0,N=0;E.forEach(x=>{const q=wnOf(x);W+=q.w;N+=q.n});const ix=W+N?Math.round(W/(W+N)*100):null;
@@ -259,30 +280,47 @@ hv.innerHTML=`<div class="card health"><div class="hrow"><div class="gauge" role
 <details class="card" id="hdet"${open}><summary>${hb?'Why this habit score?':'About the Spending Habit Score'}</summary>${hb?hb.parts.map(p=>`<div class="row"><span class="g"><b>${p.k}</b><br><small>${p.t}</small></span><span class="chip ${p.imp<0?'dn':''}">${p.imp>0?'+':''}${p.imp}</span></div>`).join('')+`<small>Each signal moves the score up or down from a neutral 50. Planned versus unplanned spending is not tracked yet, so it is not included. This is a guide, not a judgement.</small>`:'<p class="m" style="margin:8px 0 0">The score uses spending versus income, recent trend, repeated overspending, day-to-day variation and needs versus wants. It appears once there is enough history.</p>'}</details>
 <div class="card"><h3>Owed to you</h3><div class="big num">${ms(od)}</div></div>
 <div class="card"><h3>What Aven noticed</h3>${ins.map(i=>`<p style="margin:0 0 8px">${esc(i.t)} ${i.rc?`<button class="t" data-rc="${esc(i.rc)}">Add commitment</button>`:''}</p>`).join('')}</div>
-<div class="card"><h3>${t('where')}</h3><canvas id="dn" width="440" height="440" style="width:180px;display:block;margin:auto"></canvas>${cs.map((c,i)=>`<div class="row"><span class="dot" style="background:${COL[i%12]}"></span><span class="g">${CAT.find(z=>z[0]==c[0])?.[1]||''} ${esc(c[0])}</span><b class="num">${ms(c[1])}</b></div>`).join('')||`<p class="m">${t('empty')}</p>`}</div>
+<div class="card"><h3>${t('where')}</h3><canvas id="dn" width="440" height="440" style="width:180px;display:block;margin:auto"></canvas>${cs.map((c,i)=>`<div class="row"><span class="dot" style="background:${CH[i%12]}"></span><span class="g">${CAT.find(z=>z[0]==c[0])?.[1]||''} ${esc(c[0])}</span><b class="num">${ms(c[1])}</b></div>`).join('')||`<p class="m">${t('empty')}</p>`}</div>
 <div class="card"><h3>Recent</h3>${rec.map(x=>`<div class="row"><span class="g">${esc(x.n)}<br><small>${x.d} · ${TL[x.t]}</small></span><b class="num">${IN.includes(x.t)?'+':''}${ms(x.s)}</b></div>`).join('')||`<p class="m">${t('empty')}</p>`}</div>`;
 [...hv.children].forEach((el,i)=>el.style.setProperty('--i',i));const hd_=document.getElementById('hdet');if(hd_)hd_.ontoggle=()=>{DASH.hd=hd_.open?1:0};
 if(DASH.enter){hv.classList.add('st');clearTimeout(DASH.t);DASH.t=setTimeout(()=>hv.classList.remove('st'),1500);DASH.enter=0}
-const cx=$('#dn').getContext('2d'),dr=p=>{cx.clearRect(0,0,440,440);let s=-Math.PI/2;cs.forEach((v,i)=>{const e=s+v[1]/O*6.283*p;cx.beginPath();cx.arc(220,220,200,s,e);cx.arc(220,220,120,e,s,true);cx.fillStyle=COL[i%12];cx.fill();s=e})},sg2=JSON.stringify(cs);
+const cx=$('#dn').getContext('2d'),dr=p=>{cx.clearRect(0,0,440,440);let s=-Math.PI/2;cs.forEach((v,i)=>{const e=s+v[1]/O*6.283*p;cx.beginPath();cx.arc(220,220,200,s,e);cx.arc(220,220,120,e,s,true);cx.fillStyle=CH[i%12];cx.fill();s=e})},sg2=JSON.stringify(cs);
 if(DASH.donut===sg2||RMO)dr(1);else{DASH.donut=sg2;const t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/800);dr(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 animDash()}
 $('#hv').onclick=e=>{const k=e.target.dataset.rc,x=RCS[k];if(!x)return;S.commits.push({id:uid('c'),name:x.n,s:x.s,cat:x.c,f:'monthly',next:addD(addF(x.d,'monthly'),0),rem:null,notes:'Suggested by Aven',paid:[]});sv();render()};
 // ---- Log with protected deletion
-let LG={del:null,msg:'',undo:null};
+let LG={del:null,msg:'',undo:null,ok:0},LF={q:'',f:'all',ed:null,em:''};
 const linkedDebts=x=>S.debts.filter(d=>(x.rid&&d.rid==x.rid)||d.tid==x.id);
 function delInfo(x){if(x.cid)return{block:'This is a commitment payment. Deleting it would break the commitment schedule.'};
 if(x.t=='ri'||x.t=='ro')return{block:'This repayment is linked to a debt. Deleting it would break that debt’s balance.'};
 const ds=linkedDebts(x);if(ds.some(d=>d.reps.length))return{block:'A debt linked to this record already has repayments. Aven will not leave broken debt records behind.'};return{ds}}
-function logv(){const L_=S.tx.filter(x=>!x.del).reverse(),D=S.tx.filter(x=>x.del).reverse();
-const row=x=>{const lk=x.rid||x.cid||x.did||S.debts.some(d=>d.tid==x.id);let h=`<div class="row"><span class="g">${esc(x.n)}<br><small>${x.d} · ${TL[x.t]} · ${esc(x.c)}${x.t=='e'&&x.m!=x.s?' · my share '+ms(x.m):''}</small></span>${x.t=='e'&&x.ws==null&&!lk?`<button class="t" data-wn="${x.id}">${x.w=='w'?t('want'):x.w=='u'?t('unc'):t('need')}</button>`:''}<b ${lk?'':`data-ed="${x.id}"`}>${IN.includes(x.t)?'+':''}${ms(x.s)}</b><button class="t" data-del="${x.id}">✕</button></div>`;
-if(LG.del==x.id){const i=delInfo(x);h+=i.block?`<div class="card" style="border-color:var(--warn)"><b class="bad">Can’t delete this record.</b><p style="margin:4px 0">${i.block}</p><button class="t s" data-no="1">OK</button></div>`:`<div class="card" style="border-color:var(--warn)"><b>This will remove:</b><p style="margin:4px 0">${esc(x.n)} · ${ms(x.s)} · ${x.d}${i.ds.length?'<br>and cancel '+i.ds.length+' linked debt record(s): '+i.ds.map(d=>esc(d.who)+' '+ms(owed(d))).join(', '):''}</p><small>You can restore it from “Recently deleted”.</small><input id="dc" placeholder="Type DELETE to confirm"><div class="bt"><button data-yes="${x.id}">Delete</button><button class="s" data-no="1">Cancel</button></div></div>`}return h};
-$('#lv').innerHTML=`<h3>${t('log')}</h3>${LG.msg?`<p class="${LG.undo?'ok':'bad'}">${LG.msg} ${LG.undo?`<button class="t" data-un="${LG.undo}">Undo</button>`:''}</p>`:''}`+(L_.map(row).join('')||`<p class="m">${t('empty')}</p>`)+(D.length?`<h3 style="margin-top:14px">Recently deleted</h3>`+D.map(x=>`<div class="row"><span class="g">${esc(x.n)}<br><small>${x.d}</small></span><b>${ms(x.s)}</b><button class="t" data-un="${x.id}">Restore</button></div>`).join(''):'')}
-$('#lv').onclick=e=>{const d=e.target.dataset,id=d.del||d.ed||d.un||d.yes||d.wn,x=S.tx.find(z=>z.id==id);
-if(d.del){LG.del=LG.del==d.del?null:d.del;LG.msg='';LG.undo=null;logv()}
+const isLinked=x=>!!(x.rid||x.cid||x.did||S.debts.some(d=>d.tid==x.id)),isDebtLinked=x=>!!(x.did||S.debts.some(d=>d.tid==x.id));
+const CATN=[...CAT.map(c=>c[0]),'Pendapatan','Hutang'],lIcon=n=>{const c=CAT.find(z=>z[0]==n);return c?c[1]:n=='Pendapatan'?'💰':n=='Hutang'?'🤝':'📦'};
+const dayName=d=>d==today()?'Today':d==addD(today(),-1)?'Yesterday':fd(d);
+const lfTest=x=>{const f=LF.f;if(f=='e'&&x.t!='e')return false;if(f=='i'&&x.t!='i')return false;if(f=='d'&&!['li','ld','ri','ro'].includes(x.t))return false;const q=LF.q.trim().toLowerCase();return !q||(x.n+' '+x.c+' '+TL[x.t]+' '+x.d+' '+(x.s/100).toFixed(2)).toLowerCase().includes(q)};
+function edLog(x){const lk=isLinked(x),dl=isDebtLinked(x),cats=[...new Set([x.c,...CATN])];
+return `<div class="lpanel"><b>Edit record</b>${lk?`<small style="display:block;margin:4px 0">This ${x.rid?'receipt payment':x.cid?'commitment payment':'debt record'} is linked, so its amount${dl?' and date are':' is'} locked here to keep your balances correct.</small>`:''}<label class="m">Description</label><input id="ln" value="${esc(x.n)}" maxlength="80"><label class="m">Amount (RM)</label><input id="la" type="number" step="0.01" inputmode="decimal" value="${(x.s/100).toFixed(2)}"${lk?' disabled':''}><label class="m">Category</label><select id="lc">${cats.map(n=>`<option${n==x.c?' selected':''}>${esc(n)}</option>`).join('')}</select><label class="m">Date</label><input id="ld" type="date" value="${x.d}"${dl?' disabled':''}>${x.t=='e'&&x.ws==null&&!lk?`<label class="m">Need or want</label><select id="lw"><option value="n"${x.w=='n'?' selected':''}>Need</option><option value="w"${x.w=='w'?' selected':''}>Want</option><option value="u"${x.w=='u'?' selected':''}>Check?</option></select>`:''}<div class="bt"><button data-ls="${x.id}">Save changes</button><button class="s" data-lcn="1">Cancel</button></div>${LF.em?`<p class="bad" style="margin:8px 0 0">${LF.em}</p>`:''}</div>`}
+function logRow(x){const lk=isLinked(x),inn=IN.includes(x.t);let h=`<div class="lr${Date.now()-parseInt(String(x.id).slice(1,9),36)<4000?' pop':''}"><div class="li">${lIcon(x.c)}</div><div class="lt">${esc(x.n)}</div><div class="la${inn?' pos':''}">${inn?'+':''}${ms(x.s)}</div><div class="ls">${esc(x.c)} · ${TL[x.t]}${x.t=='e'&&x.m!=x.s?' · my share '+ms(x.m):''}</div><div class="lb">${x.t=='e'&&x.ws==null&&!lk?`<button class="t" data-wn="${x.id}">${x.w=='w'?t('want'):x.w=='u'?t('unc'):t('need')}</button>`:''}<button class="t" data-ed="${x.id}">Edit</button><button class="t" data-del="${x.id}">Delete</button></div></div>`;
+if(LF.ed==x.id)h+=edLog(x);
+if(LG.del==x.id){const i=delInfo(x);h+=i.block?`<div class="lpanel" style="background:#f3e1d6"><b class="bad">Can’t delete this record.</b><p style="margin:4px 0">${i.block}</p><button class="t s" data-no="1">OK</button></div>`:`<div class="lpanel" style="background:#f3e1d6"><b>This will remove:</b><p style="margin:4px 0">${esc(x.n)} · ${ms(x.s)} · ${x.d}${i.ds.length?'<br>and cancel '+i.ds.length+' linked debt record(s): '+i.ds.map(d=>esc(d.who)+' '+ms(owed(d))).join(', '):''}</p><small>You can restore it from “Recently deleted”.</small><input id="dc" placeholder="Type DELETE to confirm"><div class="bt"><button data-yes="${x.id}">Delete</button><button class="s" data-no="1">Cancel</button></div></div>`}return h}
+function logList(){const el=document.getElementById('ll');if(!el)return;const idx=new Map(S.tx.map((x,i)=>[x.id,i])),L_=S.tx.filter(x=>!x.del&&lfTest(x)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:idx.get(b.id)-idx.get(a.id)),D=S.tx.filter(x=>x.del).reverse(),g={};
+L_.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));let tin=0,tout=0;L_.forEach(x=>{if(IN.includes(x.t))tin+=x.s;else tout+=x.s});
+const sm=document.getElementById('lsum');if(sm)sm.innerHTML=`<span>${L_.length} record${L_.length==1?'':'s'}</span><span>In <b class="num">+${ms(tin)}</b> · Out <b class="num">${ms(tout)}</b></span>`;
+el.innerHTML=(Object.keys(g).sort().reverse().map(d=>{let n=0;g[d].forEach(x=>n+=IN.includes(x.t)?x.s:-x.s);return `<div class="card lcard"><div class="lh"><b>${dayName(d)}</b><small class="num">${n>0?'+':''}${ms(n)}</small></div>${g[d].map(logRow).join('')}</div>`}).join('')||`<div class="card"><p class="m" style="margin:0">${(LF.q||LF.f!='all')?'No records match your search or filter.':t('empty')}</p></div>`)+(D.length?`<div class="card lcard"><div class="lh"><b>Recently deleted</b></div>${D.map(x=>`<div class="row"><span class="g">${esc(x.n)}<br><small>${x.d}</small></span><b class="num">${ms(x.s)}</b><button class="t" data-un="${x.id}">Restore</button></div>`).join('')}</div>`:'')}
+function logv(){if(LF.ed&&!S.tx.some(x=>x.id==LF.ed&&!x.del))LF.ed=null;
+$('#lv').innerHTML=`<div class="card lctl"><h3>${t('log')}</h3>${LG.msg?`<p class="${LG.undo||LG.ok?'ok':'bad'}" style="margin:0 0 8px">${LG.msg} ${LG.undo?`<button class="t" data-un="${LG.undo}">Undo</button>`:''}</p>`:''}<input id="lq" type="search" placeholder="Search description, category or amount" value="${esc(LF.q)}" autocomplete="off"><div class="chips2">${[['all','All'],['e','Spent'],['i','Income'],['d','Debts']].map(a=>`<button data-lf="${a[0]}" class="${LF.f==a[0]?'on':''}">${a[1]}</button>`).join('')}</div><div class="lsum" id="lsum"></div></div><div id="ll"></div>`;logList()}
+$('#lv').addEventListener('input',e=>{if(e.target.id=='lq'){LF.q=e.target.value;logList()}});
+$('#lv').onclick=e=>{const d=e.target.dataset,id=d.del||d.ed||d.un||d.yes||d.wn||d.ls,x=S.tx.find(z=>z.id==id);
+if(d.lf){LF.f=d.lf;logv()}
+else if(d.del){LG.del=LG.del==d.del?null:d.del;LG.msg='';LG.undo=null;LG.ok=0;LF.ed=null;logv()}
 else if(d.no){LG.del=null;logv()}
-else if(d.yes&&x){if($('#dc').value.trim()!='DELETE'){LG.msg='Type DELETE exactly to confirm.';LG.undo=null;return logv()}const i=delInfo(x);if(i.block)return;x.del=1;i.ds.forEach(z=>z.void=1);if(x.rid){const r=S.receipts.find(z=>z.id==x.rid);if(r)r.void=1}LG={del:null,msg:'Deleted “'+x.n+'”.',undo:x.id};sv();render()}
-else if(d.un&&x){x.del=0;S.debts.forEach(z=>{if((x.rid&&z.rid==x.rid)||z.tid==x.id)z.void=0});if(x.rid){const r=S.receipts.find(z=>z.id==x.rid);if(r)r.void=0}LG={del:null,msg:'',undo:null};sv();render()}
-else if(d.ed&&x){const v=sen(prompt('Amount (RM)',(x.s/100).toFixed(2)));if(Number.isFinite(v)){if(x.m==x.s)x.m=v;x.s=v;sv();render()}}
+else if(d.ed&&x){LF.ed=LF.ed==d.ed?null:d.ed;LF.em='';LG.del=null;logv()}
+else if(d.lcn){LF.ed=null;LF.em='';logv()}
+else if(d.ls&&x){const lk=isLinked(x),dl=isDebtLinked(x),v=lk?x.s:sen($('#la').value),dt=dl?x.d:$('#ld').value,nm=$('#ln').value.trim().slice(0,80)||x.c,bad=m=>{LF.em=m;logv()};
+if(!Number.isFinite(v))return bad('Enter a valid amount greater than RM0.');if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))return bad('Choose a valid date.');if(dt>today())return bad('The date cannot be in the future.');
+if(!lk&&x.m==x.s)x.m=v;x.s=v;x.n=nm;x.c=$('#lc').value;x.d=dt;const w=document.getElementById('lw');if(w&&!lk)x.w=w.value;LF.ed=null;LF.em='';LG={del:null,msg:'Changes saved.',undo:null,ok:1};sv();render()}
+else if(d.yes&&x){if($('#dc').value.trim()!='DELETE'){LG.msg='Type DELETE exactly to confirm.';LG.undo=null;LG.ok=0;return logv()}const i=delInfo(x);if(i.block)return;x.del=1;i.ds.forEach(z=>z.void=1);if(x.rid){const r=S.receipts.find(z=>z.id==x.rid);if(r)r.void=1}LG={del:null,msg:'Deleted “'+x.n+'”.',undo:x.id,ok:0};sv();render()}
+else if(d.un&&x){x.del=0;S.debts.forEach(z=>{if((x.rid&&z.rid==x.rid)||z.tid==x.id)z.void=0});if(x.rid){const r=S.receipts.find(z=>z.id==x.rid);if(r)r.void=0}LG={del:null,msg:'',undo:null,ok:0};sv();render()}
 else if(d.wn&&x){x.w=x.w=='n'?'w':x.w=='w'?'u':'n';sv();render()}};
 // ---- Debts
 let DP=[],DM='';
@@ -431,7 +469,7 @@ function buildPdf(p){const c=calc(),pp=c.per[p],d=new window.jspdf.jsPDF({unit:'
 d.setFont('helvetica','bold');d.setFontSize(20);d.setTextColor(11,74,61);d.text('Payment Summary',M,y);y+=24;d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(35,64,58);
 [['Name',nameOf(p)],['Date',R.rdate||R.date],['Merchant',R.store||'-'],['Receipt no.',R.no||'-']].forEach(([k,v])=>{d.text(k+': '+v,M,y);y+=16});y+=6;
 const hd=()=>{d.setFont('helvetica','bold');d.setFontSize(10);d.text('Item (RM)',M,y);d.text('Qty',330,y,{align:'right'});d.text('Unit',392,y,{align:'right'});d.text('Disc.',458,y,{align:'right'});d.text('Amount',X,y,{align:'right'});d.line(M,y+4,X,y+4);y+=18;d.setFont('helvetica','normal')};hd();
-pp.lines.forEach(l=>{const it=l.it,nm=d.splitTextToSize(nmOf(it),270);if(y+nm.length*13+30>H-M){d.addPage();y=M+6;hd()}
+pp.lines.forEach(l=>{const it=l.it;d.setFontSize(10);d.setFont('helvetica','normal');const nm=wrapW(d,nmOf(it),270);if(y+nm.length*13+30>H-M){d.addPage();y=M+6;hd()}
 d.setFontSize(10);d.text(nm,M,y);d.text(String(it.q),330,y,{align:'right'});d.text(it.u.toFixed(2),392,y,{align:'right'});if(it.disc)d.text('-'+it.disc.toFixed(2),458,y,{align:'right'});d.text(l.amt.toFixed(2),X,y,{align:'right'});y+=nm.length*13;
 if(l.sh){d.setFontSize(8);d.text(`Shared item (total RM ${it.price.toFixed(2)}) with ${l.sh-1} other${l.sh>2?'s':''}. Only your share is shown.`,M,y);y+=11}y+=5});
 if(!pp.lines.length){d.text('No items assigned.',M,y);y+=18}
@@ -489,13 +527,15 @@ R.saved=1;sv();$('#scan').classList.remove('on');R=null;render();tab('debts')}
 let LOGO=null;fetch('logo.png').then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>LOGO=f.result;f.readAsDataURL(b)}).catch(()=>{});
 function wmPdf(d){const n=d.getNumberOfPages(),H=842;for(let i=1;i<=n;i++){d.setPage(i);if(LOGO){try{d.addImage(LOGO,'PNG',24,H-26,14,14)}catch(e){}}d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(120,140,130);d.text('Processed with Aven',LOGO?42:24,H-16)}}
 // ---- Statement (PDF) and Reset
+function wrapW(d,txt,w){const sp=[];String(txt).split(/\s+/).forEach(wd=>{if(d.getTextWidth(wd)<=w){sp.push(wd);return}let cur='';for(const ch of wd){if(d.getTextWidth(cur+ch)>w&&cur){sp.push(cur);cur=ch}else cur+=ch}if(cur)sp.push(cur)});return d.splitTextToSize(sp.join(' '),w)}
+const fdS=x=>{const p=String(x).split('-');if(p.length!=3)return x;return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(S.lang=='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short',year:'numeric'})};
 const cleanP=s=>String(s).replace(/[^\x20-\x7E\u00A0-\u00FF\u2018\u2019\u201C\u201D\u2013\u2014]/g,'?');
 const n2=v=>(v<0?'-':'')+(Math.abs(v)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function stmtPdf(from,to){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw new Error('PDF library not loaded. Check your internet connection');
 const all=live().map((x,i)=>({x,i})).sort((a,b)=>a.x.d<b.x.d?-1:a.x.d>b.x.d?1:a.i-b.i).map(o=>o.x);let open=S.open;const rows=[];
 all.forEach(x=>{if(x.d>to)return;if(x.d<from){open+=IN.includes(x.t)?x.s:-x.s;return}rows.push(x)});
 let tin=0,tout=0;rows.forEach(x=>{if(IN.includes(x.t))tin+=x.s;else tout+=x.s});const close=open+tin-tout;
-const d=new J({unit:'pt',format:'a4'}),W=595,H=842,M=36,X=W-M,cI=452,cO=507;let y=M;
+const d=new J({unit:'pt',format:'a4'}),W=595,H=842,M=36,X=W-M,cI=444,cO=500,dx=112;let y=M;
 d.setTextColor(35,64,58);
 if(LOGO){try{d.addImage(LOGO,'PNG',M,y-4,34,34)}catch(e){}}
 d.setFont('helvetica','bold');d.setFontSize(19);d.setTextColor(11,74,61);d.text('Statement of Account',M+(LOGO?44:0),y+18);y+=44;
@@ -504,17 +544,17 @@ const who=window.CL&&CL.user&&CL.user.email?CL.user.email:'Aven (this phone)';
 [['Account',who],['Period',fd(from)+' to '+fd(to)],['Generated',fd(today())],['Currency','Malaysian Ringgit (RM)']].forEach(([k,v])=>{d.text(k+': '+cleanP(v),M,y);y+=14});y+=6;
 d.setFillColor(227,235,221);d.roundedRect(M,y,X-M,50,8,8,'F');
 [['Opening balance',open],['Money in',tin],['Money out',tout],['Closing balance',close]].forEach(([k,v],i)=>{const cx=M+12+i*((X-M-12)/4);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(90,110,100);d.text(k,cx,y+17);d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(11,74,61);d.text(n2(v),cx,y+35)});y+=66;
-const head=()=>{d.setFillColor(11,74,61);d.rect(M,y,X-M,20,'F');d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(246,241,227);d.text('Date',M+6,y+13);d.text('Description',104,y+13);d.text('Money in',cI,y+13,{align:'right'});d.text('Money out',cO,y+13,{align:'right'});d.text('Balance',X-6,y+13,{align:'right'});y+=28;d.setTextColor(35,64,58)};
+const head=()=>{d.setFillColor(11,74,61);d.rect(M,y,X-M,20,'F');d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(246,241,227);d.text('Date',M+6,y+13);d.text('Description',dx,y+13);d.text('Money in',cI,y+13,{align:'right'});d.text('Money out',cO,y+13,{align:'right'});d.text('Balance',X-6,y+13,{align:'right'});y+=28;d.setTextColor(35,64,58)};
 head();let run=open;
 if(!rows.length){d.setFont('helvetica','normal');d.setFontSize(10);d.text('No transactions in this period.',M+6,y+4);y+=20}
-rows.forEach((x,k)=>{const inn=IN.includes(x.t);run+=inn?x.s:-x.s;d.setFont('helvetica','normal');d.setFontSize(9);const ln=d.splitTextToSize(cleanP(x.n||x.c),270),h=ln.length*11+13+6;
+rows.forEach((x,k)=>{const inn=IN.includes(x.t);run+=inn?x.s:-x.s;d.setFont('helvetica','normal');d.setFontSize(9);const ln=wrapW(d,cleanP(x.n||x.c),262),h=ln.length*11+13+6;
 if(y+h>H-58){d.addPage();y=M;head()}
 if(k%2==0){d.setFillColor(248,245,236);d.rect(M,y-10,X-M,h,'F')}
-d.setTextColor(35,64,58);d.text(fd(x.d),M+6,y);d.text(ln,104,y);
-d.setFontSize(7.5);d.setTextColor(110,130,120);d.text(cleanP(TL[x.t]+' · '+x.c),104,y+ln.length*11);d.setFontSize(9);d.setTextColor(35,64,58);
+d.setTextColor(35,64,58);d.text(fdS(x.d),M+6,y);d.text(ln,dx,y);
+d.setFontSize(7.5);d.setTextColor(110,130,120);d.text(wrapW(d,cleanP(TL[x.t]+' · '+x.c),262)[0],dx,y+ln.length*11);d.setFontSize(9);d.setTextColor(35,64,58);
 if(inn)d.text(n2(x.s),cI,y,{align:'right'});else d.text(n2(x.s),cO,y,{align:'right'});d.text(n2(run),X-6,y,{align:'right'});y+=h-4});
 if(y+40>H-58){d.addPage();y=M}
-y+=4;d.setDrawColor(11,74,61);d.line(M,y,X,y);y+=16;d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(11,74,61);d.text('Totals',104,y);d.text(n2(tin),cI,y,{align:'right'});d.text(n2(tout),cO,y,{align:'right'});d.text(n2(close),X-6,y,{align:'right'});
+y+=4;d.setDrawColor(11,74,61);d.line(M,y,X,y);y+=16;d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(11,74,61);d.text('Totals',dx,y);d.text(n2(tin),cI,y,{align:'right'});d.text(n2(tout),cO,y,{align:'right'});d.text(n2(close),X-6,y,{align:'right'});
 const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);if(LOGO){try{d.addImage(LOGO,'PNG',M,H-30,14,14)}catch(e){}}d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(120,140,130);d.text('Processed with Aven',LOGO?M+18:M,H-19);d.text('Page '+i+' of '+n,X,H-19,{align:'right'})}
 return d}
 function stmtGo(share){const f=$('#sf').value,t2=$('#st').value,m=$('#sm');m.className='m';
@@ -534,7 +574,7 @@ async function doReset(ch){if(ch&&window.cloudWipe)await window.cloudWipe(ch=='d
 if(window.CL)CL.applying=1;
 S={v:2,tx:[],debts:[],receipts:[],commits:[],rules:{},open:0,payday:0,lang:S.lang,seen:S.seen};
 ['aven_prev','aven_v1_backup'].forEach(k=>localStorage.removeItem(k));localStorage.aven_sync='{}';sv();if(window.CL)CL.applying=0;
-LG={del:null,msg:'',undo:null};DM='';CM={rm:null,msg:''};PEND=null;$('#pd').value='';$('#bkm').textContent='';render()}
+LG={del:null,msg:'',undo:null,ok:0};LF={q:'',f:'all',ed:null,em:''};DM='';CM={rm:null,msg:''};PEND=null;$('#pd').value='';$('#bkm').textContent='';render()}
 $('#rst').addEventListener('click',async e=>{const d=e.target.dataset;
 if(d.r0){RS={open:1,saved:0,ch:'',msg:'',bad:0,busy:0};rstUI()}
 else if(d.rno){RS={open:0,saved:0,ch:'',msg:'',bad:0,busy:0};rstUI()}
@@ -549,7 +589,7 @@ rstUI();
 const TUT={en:['1. Expenses → Camera: photograph a receipt (MR DIY, Giant, Lotus, 99 Speedmart, KK Mart, 7-Eleven).','2. Pinch or use + / − to zoom. Pick Person 1–5, then tap lines to highlight them in that person’s colour. Tap again to clear.','3. Tap ✎ to fix an amount. Qty × unit price is read for you; the line total is the number on the right.','4. Set Tax % if tax is not already in the prices. Type the receipt total to double-check the scan.','5. Tap Receipts. Anything you did not highlight counts as yours. Confirm and save: the full payment is recorded once, and each person you highlighted becomes a debt owed to you.','6. Needs vs Wants is guessed from item names. Tap the badge to change it.','7. Debts: tap “They paid me” when someone repays. Commitments: reserved money stays in your account until you tap Mark paid.'],
 ms:['1. Belanja → Kamera: ambil gambar resit.','2. Zum guna + / −. Pilih Orang 1–5, kemudian tekan baris untuk tanda warna. Tekan lagi untuk padam.','3. Tekan ✎ untuk betulkan jumlah. Kuantiti × harga seunit dibaca automatik.','4. Letak Cukai % jika belum termasuk. Taip jumlah resit untuk semak imbasan.','5. Tekan Resit. Barang yang tidak ditanda dikira milik anda. Sahkan dan simpan: bayaran penuh direkod sekali, dan setiap orang yang ditanda menjadi hutang kepada anda.','6. Keperluan vs Kehendak diagak daripada nama barang. Tekan label untuk tukar.','7. Hutang: tekan “They paid me” apabila dibayar. Komitmen: wang tersimpan kekal dalam akaun sehingga anda tekan Mark paid.']};
 function tut(){$('#tt').innerHTML=TUT[S.lang].map(x=>`<p>${x}</p>`).join('');$('#tut').classList.add('on')}$('#tutB').onclick=tut;$('#tx').onclick=()=>{$('#tut').classList.remove('on');S.seen=1;sv()};
-function tab(n){$$('section').forEach(s=>s.classList.toggle('on',s.id==n));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.n==n));scrollTo(0,0);if(n=='home'&&typeof replayEnter=='function')replayEnter()}
+function tab(n){$$('section').forEach(s=>s.classList.toggle('on',s.id==n));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.n==n));scrollTo(0,0);if(n=='home'&&typeof replayEnter=='function')replayEnter();else if(typeof enterTab=='function')enterTab(n);const nb=document.querySelector('#nav button.on svg');if(nb){nb.classList.remove('bump');void nb.getBoundingClientRect();nb.classList.add('bump')}}
 function render(){$$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('#nav').innerHTML=['home','exp','debts','commit','log'].map(a=>`<button data-n="${a}" class="${$('#'+a).classList.contains('on')?'on':''}"><span>${ico(a)}</span>${t(a)}</button>`).join('');home();logv();debtv();commv()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.n)};$('#lang').value=S.lang;$('#pd').value=S.payday||'';$('#lang').onchange=e=>{S.lang=e.target.value;sv();render()};
 render();if(!S.seen)tut();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
